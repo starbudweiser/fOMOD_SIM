@@ -186,7 +186,7 @@ public func decodeXMLText(_ data: Data) -> String {
 // MARK: - Dossier
 
 public func extractDirectory(_ folderPath: String, progress: ((String) -> Void)? = nil) -> ExtractedArchive {
-    progress?("Indexation du dossier \(pyName(folderPath))...")
+    progress?(L("Indexation du dossier {name}...", ["name": pyName(folderPath)]))
     var files = OrderedDict<VirtualFileEntry>()
     var dirs = OrderedDict<String>()
     var total = 0
@@ -211,7 +211,7 @@ public func extractDirectory(_ folderPath: String, progress: ((String) -> Void)?
             files[lower] = VirtualFileEntry(path: relPath, isDir: false, size: sz, data: data, extractedDiskPath: fullPath)
             addParentDirs(of: relPath, to: &dirs)
             total += 1
-            if total % 50 == 0 { progress?("Indexation : \(total) fichiers analysés...") }
+            if total % 50 == 0 { progress?(L("Indexation : {n} fichiers analysés...", ["n": total])) }
         }
         return true
     }
@@ -227,7 +227,7 @@ private enum Flavor { case zip, tar, sevenZ, rar }
 /// Indexe une archive d'après la liste de bsdtar, puis lit d'office les fichiers essentiels (une seule passe).
 private func extractListed(_ archivePath: String, flavor: Flavor, progress: ((String) -> Void)?) throws -> ExtractedArchive {
     guard let listed = listArchive(archivePath) else {
-        throw ExtractError(message: "Archive illisible : \(pyName(archivePath))")
+        throw ExtractError(message: L("Archive illisible : {name}", ["name": pyName(archivePath)]))
     }
     var files = OrderedDict<VirtualFileEntry>()
     var dirs = OrderedDict<String>()
@@ -252,11 +252,11 @@ private func extractListed(_ archivePath: String, flavor: Flavor, progress: ((St
         files[lower] = VirtualFileEntry(path: normalized, isDir: false, size: item.size, data: nil, member: item.member)
         addParentDirs(of: normalized, to: &dirs)
         if isEssentialFile(lower) && item.size <= maxPreloadBytes { toLoad.append(lower) }
-        if idx % 50 == 0 { progress?("Indexation : \(idx)/\(listed.count) éléments...") }
+        if idx % 50 == 0 { progress?(L("Indexation : {i}/{total} éléments...", ["i": idx, "total": listed.count])) }
     }
 
     if !toLoad.isEmpty {
-        progress?("Chargement des configurations FOMOD et aperçus...")
+        progress?(L("Chargement des configurations FOMOD et aperçus..."))
         let members = toLoad.compactMap { files[$0]?.member }
         let got = readArchiveMembers(archivePath, members: members)
         for k in toLoad {
@@ -271,38 +271,37 @@ private func extractListed(_ archivePath: String, flavor: Flavor, progress: ((St
 }
 
 public func extractZip(_ archivePath: String, progress: ((String) -> Void)? = nil) throws -> ExtractedArchive {
-    progress?("Ouverture de l'archive ZIP \(pyName(archivePath))...")
+    progress?(L("Ouverture de l'archive ZIP {name}...", ["name": pyName(archivePath)]))
     return try extractListed(archivePath, flavor: .zip, progress: progress)
 }
 
 public func extractTar(_ archivePath: String, progress: ((String) -> Void)? = nil) throws -> ExtractedArchive {
-    progress?("Ouverture de l'archive TAR \(pyName(archivePath))...")
+    progress?(L("Ouverture de l'archive TAR {name}...", ["name": pyName(archivePath)]))
     return try extractListed(archivePath, flavor: .tar, progress: progress)
 }
 
 public func extract7z(_ archivePath: String, progress: ((String) -> Void)? = nil) throws -> ExtractedArchive {
-    progress?("Analyse de l'archive 7Z \(pyName(archivePath))...")
+    progress?(L("Analyse de l'archive 7Z {name}...", ["name": pyName(archivePath)]))
     do {
         return try extractListed(archivePath, flavor: .sevenZ, progress: progress)
     } catch {
-        throw ExtractError(message: "Impossible d'ouvrir l'archive 7Z '\(pyName(archivePath))'. Erreur : \(error)")
+        throw ExtractError(message: L("Impossible d'ouvrir l'archive 7Z '{name}'. Erreur : {err}", ["name": pyName(archivePath), "err": "\(error)"]))
     }
 }
 
 public func extractRar(_ archivePath: String, progress: ((String) -> Void)? = nil) throws -> ExtractedArchive {
-    progress?("Analyse de l'archive RAR \(pyName(archivePath))...")
+    progress?(L("Analyse de l'archive RAR {name}...", ["name": pyName(archivePath)]))
     do {
         return try extractListed(archivePath, flavor: .rar, progress: progress)
     } catch {
-        throw ExtractError(message: "Impossible d'ouvrir l'archive RAR '\(pyName(archivePath))'.\n"
-            + "Convertissez l'archive au format .ZIP standard si le problème persiste.")
+        throw ExtractError(message: L("Impossible d'ouvrir l'archive RAR '{name}'.\nConvertissez l'archive au format .ZIP standard si le problème persiste.", ["name": pyName(archivePath)]))
     }
 }
 
 /// Détecteur universel pour dossier, ZIP, 7Z, RAR, TAR, etc.
 public func extractArchive(_ fileOrDirPath: String, progress: ((String) -> Void)? = nil) throws -> ExtractedArchive {
     if !FileManager.default.fileExists(atPath: fileOrDirPath) {
-        throw ExtractError(message: "Chemin introuvable : \(fileOrDirPath)")
+        throw ExtractError(message: L("Chemin introuvable : {path}", ["path": fileOrDirPath]))
     }
     if isDir(fileOrDirPath) { return extractDirectory(fileOrDirPath, progress: progress) }
     let ext = pySplitExt(pyName(fileOrDirPath)).ext.pyLower
@@ -341,7 +340,7 @@ public func extractMembersToDir(_ index: ArchiveIndex, members: [String], outDir
     let uniq = Array(OrderedDict<Bool>.from(members.filter { !$0.isEmpty }).keys)
     guard !uniq.isEmpty, let path = index.archivePath, !isDir(path) else { return out }
     try? FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
-    progress?("Décompression de \(uniq.count) fichiers depuis l'archive...")
+    progress?(L("Décompression de {n} fichiers depuis l'archive...", ["n": uniq.count]))
     let failed = bsdtarExtract(path, members: uniq, to: outDir)
     for m in uniq {
         if failed.contains(stripCP437(m)) { try? FileManager.default.removeItem(atPath: confinedDest(outDir, m)); continue }

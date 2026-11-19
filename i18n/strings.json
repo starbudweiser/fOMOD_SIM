@@ -933,5 +933,155 @@
   "{n} / {total}",
   "{n} / {total}",
   "{n} / {total}"
+ ],
+ "{n} octet": [
+  "{n} byte",
+  "{n} byte",
+  "{n} byte"
+ ],
+ "{n} octets": [
+  "{n} bytes",
+  "{n} byte",
+  "{n} bytes"
+ ],
+ "Impossible d'ouvrir l'archive 7Z '{name}'. Erreur : {err}": [
+  "Cannot open the 7Z archive '{name}'. Error: {err}",
+  "Impossibile aprire l'archivio 7Z '{name}'. Errore: {err}",
+  "No se puede abrir el archivo 7Z '{name}'. Error: {err}"
+ ],
+ "Impossible d'ouvrir l'archive RAR '{name}'.\nConvertissez l'archive au format .ZIP standard si le problème persiste.": [
+  "Cannot open the RAR archive '{name}'.\nConvert the archive to standard .ZIP format if the problem persists.",
+  "Impossibile aprire l'archivio RAR '{name}'.\nConverti l'archivio nel formato .ZIP standard se il problema persiste.",
+  "No se puede abrir el archivo RAR '{name}'.\nConvierte el archivo al formato .ZIP estándar si el problema persiste."
+ ],
+ "Indexation du dossier {name}...": [
+  "Indexing folder {name}...",
+  "Indicizzazione della cartella {name}...",
+  "Indexando la carpeta {name}..."
+ ],
+ "Indexation : {n} fichiers analysés...": [
+  "Indexing: {n} files scanned...",
+  "Indicizzazione: {n} file analizzati...",
+  "Indexación: {n} archivos analizados..."
+ ],
+ "Indexation : {i}/{total} éléments...": [
+  "Indexing: {i}/{total} items...",
+  "Indicizzazione: {i}/{total} elementi...",
+  "Indexación: {i}/{total} elementos..."
+ ],
+ "Chargement des configurations FOMOD et aperçus...": [
+  "Loading FOMOD configurations and previews...",
+  "Caricamento delle configurazioni FOMOD e delle anteprime...",
+  "Cargando las configuraciones FOMOD y las vistas previas..."
+ ],
+ "Ouverture de l'archive ZIP {name}...": [
+  "Opening ZIP archive {name}...",
+  "Apertura dell'archivio ZIP {name}...",
+  "Abriendo el archivo ZIP {name}..."
+ ],
+ "Ouverture de l'archive TAR {name}...": [
+  "Opening TAR archive {name}...",
+  "Apertura dell'archivio TAR {name}...",
+  "Abriendo el archivo TAR {name}..."
+ ],
+ "Analyse de l'archive 7Z {name}...": [
+  "Analysing 7Z archive {name}...",
+  "Analisi dell'archivio 7Z {name}...",
+  "Analizando el archivo 7Z {name}..."
+ ],
+ "Analyse de l'archive RAR {name}...": [
+  "Analysing RAR archive {name}...",
+  "Analisi dell'archivio RAR {name}...",
+  "Analizando el archivo RAR {name}..."
+ ],
+ "Décompression de {n} fichiers depuis l'archive...": [
+  "Extracting {n} files from the archive...",
+  "Estrazione di {n} file dall'archivio...",
+  "Descomprimiendo {n} archivos del archivo..."
+ ],
+ "Erreur de syntaxe XML : {err}": [
+  "XML syntax error: {err}",
+  "Errore di sintassi XML: {err}",
+  "Error de sintaxis XML: {err}"
+ ],
+ "document vide": [
+  "empty document",
+  "documento vuoto",
+  "documento vacío"
+ ],
+ "Mod sans configuration FOMOD": [
+  "Mod without FOMOD configuration",
+  "Mod senza configurazione FOMOD",
+  "Mod sin configuración FOMOD"
+ ],
+ "Mod Skyrim": [
+  "Skyrim mod",
+  "Mod di Skyrim",
+  "Mod de Skyrim"
+ ],
+ "Inconnu": [
+  "Unknown",
+  "Sconosciuto",
+  "Desconocido"
+ ],
+ "(Aucune description disponible)": [
+  "(No description available)",
+  "(Nessuna descrizione disponibile)",
+  "(Sin descripción disponible)"
+ ],
+ "(Impossible de lire info.xml)": [
+  "(Cannot read info.xml)",
+  "(Impossibile leggere info.xml)",
+  "(No se puede leer info.xml)"
+ ],
+ "Étape {n}": [
+  "Step {n}",
+  "Passaggio {n}",
+  "Paso {n}"
+ ],
+ "[ignoré] {src} -> {dst} (prio {prio} < {other})": [
+  "[ignored] {src} -> {dst} (prio {prio} < {other})",
+  "[ignorato] {src} -> {dst} (prio {prio} < {other})",
+  "[ignorado] {src} -> {dst} (prio {prio} < {other})"
+ ],
+ "[+ fichier] {src} -> {dst} (prio: {prio})": [
+  "[+ file] {src} -> {dst} (prio: {prio})",
+  "[+ file] {src} -> {dst} (prio: {prio})",
+  "[+ archivo] {src} -> {dst} (prio: {prio})"
+ ],
+ "[+ dossier] {src} -> {dst} ({n} fichiers)": [
+  "[+ folder] {src} -> {dst} ({n} files)",
+  "[+ cartella] {src} -> {dst} ({n} file)",
+  "[+ carpeta] {src} -> {dst} ({n} archivos)"
+ ],
+ "[manquant] (fichier) {src}": [
+  "[missing] (file) {src}",
+  "[mancante] (file) {src}",
+  "[falta] (archivo) {src}"
+ ],
+ "[manquant] (dossier) {src}": [
+  "[missing] (folder) {src}",
+  "[mancante] (cartella) {src}",
+  "[falta] (carpeta) {src}"
+ ],
+ "[Fichiers Requis (requiredInstallFiles)]": [
+  "[Required files (requiredInstallFiles)]",
+  "[File richiesti (requiredInstallFiles)]",
+  "[Archivos requeridos (requiredInstallFiles)]"
+ ],
+ "[Fichiers toujours installés (alwaysInstall / installIfUsable)]": [
+  "[Always-installed files (alwaysInstall / installIfUsable)]",
+  "[File sempre installati (alwaysInstall / installIfUsable)]",
+  "[Archivos siempre instalados (alwaysInstall / installIfUsable)]"
+ ],
+ "[Installations Conditionnelles (conditionalFileInstalls)]": [
+  "[Conditional installs (conditionalFileInstalls)]",
+  "[Installazioni condizionali (conditionalFileInstalls)]",
+  "[Instalaciones condicionales (conditionalFileInstalls)]"
+ ],
+ "Conditionnel #{n}": [
+  "Conditional #{n}",
+  "Condizionale #{n}",
+  "Condicional #{n}"
  ]
 }

@@ -31,6 +31,18 @@ interface LanguageContextType {
   t: (keyPath: string, fallback?: string) => string;
 }
 
+let activeStrings: Translations = fr;
+
+/** Textes de la langue active, pour le code hors composants React (utilitaires). */
+export function getStrings(): Translations {
+  return activeStrings;
+}
+
+/** Remplace les paramètres {nom} d'un texte. */
+export function fill(text: string, kw: Record<string, string | number> = {}): string {
+  return text.replace(/\{(\w+)\}/g, (m, k) => (k in kw ? String(kw[k]) : m));
+}
+
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 function systemLanguage(): Language {
@@ -71,7 +83,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [language]);
 
   const strings = useMemo(() => {
-    return TRANSLATIONS[language] || TRANSLATIONS.fr;
+    activeStrings = TRANSLATIONS[language] || TRANSLATIONS.fr;
+    return activeStrings;
   }, [language]);
 
   const t = (keyPath: string, fallback?: string): string => {

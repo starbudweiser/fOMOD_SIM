@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useI18n } from '../locales';
+import { useI18n, fill } from '../locales';
 
 interface FolderSelectModalProps {
   isOpen: boolean;
@@ -38,9 +38,7 @@ export default function FolderSelectModal({
   const handlePickLocalFolder = async () => {
     setErrorMsg(null);
     if (!hasDirectoryPicker) {
-      setErrorMsg(
-        'Votre navigateur ne supporte pas l’accès direct au système de fichiers (File System Access).'
-      );
+      setErrorMsg(strings.messages.noFileSystemAccess);
       return;
     }
 
@@ -56,7 +54,7 @@ export default function FolderSelectModal({
       if (name === 'AbortError') {
         return;
       }
-      setErrorMsg(`Erreur : ${(err as Error).message || String(err)}`);
+      setErrorMsg(fill(strings.messages.errorPrefix, { err: (err as Error).message || String(err) }));
     }
   };
 
@@ -112,7 +110,7 @@ export default function FolderSelectModal({
               onClick={handleOpenNewTab}
               className="w-full py-2 px-3 bg-[#0284c7] hover:bg-[#0369a1] text-white font-bold rounded transition-colors text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
             >
-              <span>🚀 Ouvrir dans un nouvel onglet autonome</span>
+              <span>{strings.messages.openInNewTab}</span>
             </button>
           </div>
         )}
@@ -146,7 +144,7 @@ export default function FolderSelectModal({
               type="text"
               value={manualPath}
               onChange={(e) => setManualPath(e.target.value)}
-              placeholder="ex: /Users/stephan/Desktop/Staging"
+              placeholder={strings.messages.stagingPathPlaceholder}
               className="flex-1 text-xs bg-[#161616] border border-[#383838] focus:border-[#0ea5e9] rounded px-3 py-2 text-white focus:outline-hidden"
             />
             <button

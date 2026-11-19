@@ -56,7 +56,7 @@ import FolderSelectModal from './components/FolderSelectModal';
 import StagingWarningModal from './components/StagingWarningModal';
 import AboutModal from './components/AboutModal';
 import LanguageSelector from './components/LanguageSelector';
-import { useI18n } from './locales';
+import { useI18n, fill } from './locales';
 
 export default function App() {
   const { strings } = useI18n();
@@ -173,8 +173,8 @@ export default function App() {
     modHeaderImg: string | undefined = moduleHeaderImage
   ) => {
     if (!opt) {
-      setPreviewDesc('Sélectionnez ou survolez une option pour afficher ses instructions et sa description.');
-      setPreviewImgUrl(createSvgPlaceholder('Aperçu FOMOD', 'Option de configuration du mod', '#1e293b', '#38bdf8'));
+      setPreviewDesc(strings.messages.previewHint);
+      setPreviewImgUrl(createSvgPlaceholder(strings.messages.previewPlaceholderTitle, strings.messages.previewPlaceholderSubtitle, '#1e293b', '#38bdf8'));
       setCurrentHoveredOption(null);
       return;
     }
@@ -332,8 +332,7 @@ export default function App() {
 
       if (!moduleConfigText) {
         setErrorMessage(
-          'Impossible de trouver le fichier "fomod/ModuleConfig.xml" dans ce dossier !\n\n' +
-          'Assurez-vous que le dossier déposé contient bien le sous-répertoire "fomod" avec son fichier "ModuleConfig.xml".'
+          strings.messages.missingConfigFolder
         );
         setIsLoading(false);
         return;
@@ -396,14 +395,13 @@ export default function App() {
 
       if (!moduleConfigXml) {
         setErrorMessage(
-          `Impossible de trouver le fichier "fomod/ModuleConfig.xml" dans l'archive "${file.name}".\n\n` +
-          `Vérifiez que cette archive contient bien la structure d'un installateur FOMOD Skyrim.`
+          fill(strings.messages.missingConfigArchive, { name: file.name })
         );
         setIsLoading(false);
         return;
       }
 
-      setStatusMessage('Génération des étapes et des options...');
+      setStatusMessage(strings.messages.generatingSteps);
       const parsedConfig = parseModuleConfigXml(moduleConfigXml);
       const parsedInfo = infoXml
         ? parseInfoXml(infoXml)
@@ -595,7 +593,7 @@ export default function App() {
     }
     const selectedOpts = computeSelectedOptions(steps, session.selected, installedBasenames);
     if (selectedOpts.length === 0 && requiredFiles.length === 0) {
-      alert('Avertissement : Aucune option sélectionnée.');
+      alert(strings.messages.noOptionSelected);
       return;
     }
 
@@ -622,7 +620,7 @@ export default function App() {
         )
       );
     } catch (err) {
-      alert(`Impossible de préparer le dossier "${folderName}" : ${err}`);
+      alert(fill(strings.messages.prepareFolderFailed, { name: folderName, err: String(err) }));
       return;
     }
     if (!modDir) return; // remplacement refusé
@@ -630,7 +628,7 @@ export default function App() {
 
     try {
       setIsLoading(true);
-      setStatusMessage(`Copie directe des ${res.totalCopied} fichiers vers "${folderName}"...`);
+      setStatusMessage(fill(strings.messages.directCopy, { n: res.totalCopied, name: folderName }));
       const written = await writeStagingToLocalDirectoryHandle(modDir, res);
       setDirectWriteSuccess(written.success);
       if (written.failures.length > 0) {
@@ -638,7 +636,7 @@ export default function App() {
       }
     } catch (writeErr) {
       console.error('Erreur écriture locale directe:', writeErr);
-      alert('Erreur lors de la copie des fichiers dans le dossier : ' + writeErr);
+      alert(fill(strings.messages.copyFailed, { err: String(writeErr) }));
     } finally {
       setIsLoading(false);
       setStatusMessage('');
@@ -773,8 +771,8 @@ export default function App() {
         <div className="fixed inset-0 z-50 bg-[#0ea5e9]/25 border-4 border-dashed border-[#0ea5e9] flex items-center justify-center backdrop-blur-xs pointer-events-none">
           <div className="bg-[#1e1e1e] px-8 py-6 rounded-xl shadow-2xl border border-[#0ea5e9] text-center">
             <div className="text-5xl mb-2">📥</div>
-            <div className="text-lg font-bold text-white">Déposez l'archive (ZIP, RAR, 7Z) du mod FOMOD ici</div>
-            <div className="text-xs text-[#0ea5e9] mt-1 font-medium">Extraction et analyse instantanées</div>
+            <div className="text-lg font-bold text-white">{strings.messages.dropOverlayTitle}</div>
+            <div className="text-xs text-[#0ea5e9] mt-1 font-medium">{strings.messages.dropOverlaySubtitle}</div>
           </div>
         </div>
       )}

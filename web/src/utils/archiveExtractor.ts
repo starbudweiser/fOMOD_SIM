@@ -1,6 +1,7 @@
 import JSZip from 'jszip';
 import { ArchiveIndex, VirtualFileEntry } from '../types/fomod';
 import { norm } from './fomodParser';
+import { getStrings, fill } from '../locales';
 
 // Dynamic import of libarchive.js to ensure graceful loading and SSR safety
 let libarchiveModule: typeof import('libarchive.js') | null = null;
@@ -148,7 +149,7 @@ export async function extractZipArchive(
 
 
   const entries = Object.keys(zip.files);
-  onProgress?.(`Indexation de ${entries.length} éléments...`);
+  onProgress?.(fill(getStrings().messages.indexing, { n: entries.length }));
 
   for (const rawPath of entries) {
     const zipEntry = zip.files[rawPath];
@@ -217,16 +218,16 @@ export async function extractUniversalArchive(
   file: File,
   onProgress?: (msg: string) => void
 ): Promise<ExtractedArchiveResult> {
-  onProgress?.(`Initialisation du moteur de décompression pour ${file.name}...`);
+  onProgress?.(fill(getStrings().messages.initEngine, { name: file.name }));
   const Archive = await getLibArchive();
 
-  onProgress?.(`Ouverture de l'archive ${file.name}...`);
+  onProgress?.(fill(getStrings().messages.openingArchive, { name: file.name }));
   let archive: any;
   try {
     archive = await Archive.open(file);
   } catch (openErr: any) {
     throw new Error(
-      `Impossible d'ouvrir l'archive ${file.name}. Le format ou la compression peut être trop récent (ex: RAR5 récent). Convertissez l'archive en format standard .ZIP ou décompressez-la dans un dossier : ${openErr.message || openErr}`
+      fill(getStrings().messages.openArchiveFailed, { name: file.name, err: String(openErr.message || openErr) })
     );
   }
 
@@ -286,7 +287,7 @@ export async function extractUniversalArchive(
     const extractedTree = await archive.extractFiles(async (entry: { file: File; path: string }) => {
       processedCount++;
       if (processedCount % 15 === 0) {
-        onProgress?.(`Extraction en cours : ${processedCount} fichiers traités...`);
+        onProgress?.(fill(getStrings().messages.extractingProgress, { n: processedCount }));
       }
       if (entry && entry.file) {
         const rawPath = entry.path ? `${entry.path}/${entry.file.name}` : entry.file.name;
@@ -313,7 +314,7 @@ export async function extractUniversalArchive(
   } catch (extractErr: any) {
     console.error('Erreur extractFiles libarchive:', extractErr);
     throw new Error(
-      `Échec lors de l'extraction de l'archive (${extractErr.message || extractErr}). Si le fichier est très volumineux ou compressé en RAR5 récent, convertissez-le en .ZIP ou déposez le dossier décompressé.`
+      fill(getStrings().messages.extractFailed, { err: String(extractErr.message || extractErr) })
     );
   }
 

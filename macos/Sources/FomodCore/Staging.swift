@@ -51,7 +51,7 @@ public func buildStaging(
         let targetLower = cleanDst.pyLower
         let existing = itemsMap[targetLower]
         if let ex = existing, priority < ex.priority {
-            if logIgnored { log.append("  [ignoré] \(srcFile.path) -> \(cleanDst) (prio \(priority) < \(ex.priority))") }
+            if logIgnored { log.append("  " + L("[ignoré] {src} -> {dst} (prio {prio} < {other})", ["src": srcFile.path, "dst": cleanDst, "prio": priority, "other": ex.priority])) }
             return
         }
         let sz = sizeOf(srcFile)
@@ -61,7 +61,7 @@ public func buildStaging(
             copied += 1
             totalSize += sz
         }
-        log.append("  [+ fichier] \(srcFile.path) -> \(cleanDst) (prio: \(priority))")
+        log.append("  " + L("[+ fichier] {src} -> {dst} (prio: {prio})", ["src": srcFile.path, "dst": cleanDst, "prio": priority]))
         itemsMap[targetLower] = StagingItem(
             sourcePath: srcFile.path, destinationPath: cleanDst, type: "file", size: sz, matchedFromOption: optName,
             data: srcFile.data, priority: priority, extractedDiskPath: srcFile.extractedDiskPath, member: srcFile.member)
@@ -101,7 +101,7 @@ public func buildStaging(
                 totalSize += sz
             }
             subCopied += 1
-            log.append("  [+ fichier] \(entry.path) -> \(target) (prio: \(priority))")
+            log.append("  " + L("[+ fichier] {src} -> {dst} (prio: {prio})", ["src": entry.path, "dst": target, "prio": priority]))
             itemsMap[targetLower] = StagingItem(
                 sourcePath: entry.path, destinationPath: target, type: "file", size: sz, matchedFromOption: optName,
                 data: entry.data, priority: priority, extractedDiskPath: entry.extractedDiskPath, member: entry.member)
@@ -120,28 +120,28 @@ public func buildStaging(
                 placeFile(f, resolveFileDestination(rawDst, f.path), optName, priority, logIgnored: true)
             } else if let d = srcDir, !d.isEmpty {
                 let n = copyFolderFiles(d, rawDst, optName, priority)
-                log.append("  [+ dossier] \(d) -> \(dstLabel) (\(n) fichiers)")
+                log.append("  " + L("[+ dossier] {src} -> {dst} ({n} fichiers)", ["src": d, "dst": dstLabel, "n": n]))
             } else {
                 missing += 1
-                log.append("  [manquant] (fichier) \(src)")
+                log.append("  " + L("[manquant] (fichier) {src}", ["src": src]))
             }
         } else {
             if let d = srcDir {
                 let n = copyFolderFiles(d, rawDst, optName, priority)
-                log.append("  [+ dossier] \(d) -> \(dstLabel) (\(n) fichiers)")
+                log.append("  " + L("[+ dossier] {src} -> {dst} ({n} fichiers)", ["src": d, "dst": dstLabel, "n": n]))
             } else if let f = srcFile {
                 placeFile(f, resolveFileDestination(rawDst, f.path), optName, priority, logIgnored: false)
             } else {
                 missing += 1
-                log.append("  [manquant] (dossier) \(src)")
+                log.append("  " + L("[manquant] (dossier) {src}", ["src": src]))
             }
         }
     }
 
     // 1. Fichiers requis
     if !requiredFiles.isEmpty {
-        log.append("[Fichiers Requis (requiredInstallFiles)]")
-        for req in requiredFiles { processNode(req.kind, req.source, req.destination, "Requis", priority: req.priority) }
+        log.append(L("[Fichiers Requis (requiredInstallFiles)]"))
+        for req in requiredFiles { processNode(req.kind, req.source, req.destination, L("Requis"), priority: req.priority) }
     }
 
     // 2. Options sélectionnées
@@ -153,16 +153,16 @@ public func buildStaging(
 
     // 2 bis. Fichiers installés même sans sélection (alwaysInstall / installIfUsable)
     if let forced = forcedItems, !forced.isEmpty {
-        log.append("\n[Fichiers toujours installés (alwaysInstall / installIfUsable)]")
+        log.append("\n" + L("[Fichiers toujours installés (alwaysInstall / installIfUsable)]"))
         for (item, optName) in forced { processNode(item.kind, item.source, item.destination, optName, priority: item.priority) }
     }
 
     // 3. Installations conditionnelles (conditionalFileInstalls)
     if let conds = conditionalInstalls, !conds.isEmpty {
-        log.append("\n[Installations Conditionnelles (conditionalFileInstalls)]")
+        log.append("\n" + L("[Installations Conditionnelles (conditionalFileInstalls)]"))
         for (idx, pat) in conds.enumerated() where evaluateDependencies(pat.dependencies, cBasenames, cFlags) {
-            for f in pat.files { processNode(.file, f.source, f.destination, "Conditionnel #\(idx + 1)", priority: f.priority) }
-            for fld in pat.folders { processNode(.folder, fld.source, fld.destination, "Conditionnel #\(idx + 1)", priority: fld.priority) }
+            for f in pat.files { processNode(.file, f.source, f.destination, L("Conditionnel #{n}", ["n": idx + 1]), priority: f.priority) }
+            for fld in pat.folders { processNode(.folder, fld.source, fld.destination, L("Conditionnel #{n}", ["n": idx + 1]), priority: fld.priority) }
         }
     }
 

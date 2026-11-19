@@ -481,11 +481,11 @@ public struct FomodParseError: Error, CustomStringConvertible {
 /// Analyse ModuleConfig.xml (schéma ModConfig 5.0 et variantes rencontrées dans les mods réels).
 public func parseModuleConfigXML(_ xmlText: String) throws -> ModuleConfig {
     if xmlText.pyStrip.isEmpty {
-        return ModuleConfig(moduleName: "Mod sans configuration FOMOD", steps: [], requiredFiles: [], conditionalInstalls: [])
+        return ModuleConfig(moduleName: L("Mod sans configuration FOMOD"), steps: [], requiredFiles: [], conditionalInstalls: [])
     }
     let root: XNode
     do { root = try loadXMLRoot(xmlText) } catch {
-        throw FomodParseError(message: "Erreur de syntaxe XML : \(error)")
+        throw FomodParseError(message: L("Erreur de syntaxe XML : {err}", ["err": "\(error)"]))
     }
 
     var moduleName = elementText(child(root, "moduleName"))
@@ -496,8 +496,8 @@ public func parseModuleConfigXML(_ xmlText: String) throws -> ModuleConfig {
         }
     }
     if moduleName.isEmpty {
-        moduleName = attr(root, "name", default: "Mod Skyrim") ?? "Mod Skyrim"
-        if moduleName.isEmpty { moduleName = "Mod Skyrim" }
+        moduleName = attr(root, "name", default: L("Mod Skyrim")) ?? L("Mod Skyrim")
+        if moduleName.isEmpty { moduleName = L("Mod Skyrim") }
     }
 
     var requiredFiles: [FomodItem] = []
@@ -516,7 +516,7 @@ public func parseModuleConfigXML(_ xmlText: String) throws -> ModuleConfig {
     for (stepIdx, stepEl) in stepElements.enumerated() {
         var stepName = (attr(stepEl, "name", default: "") ?? "").pyStrip
         if stepName.isEmpty { stepName = elementText(child(stepEl, "name")) }
-        if stepName.isEmpty { stepName = "Étape \(stepIdx + 1)" }
+        if stepName.isEmpty { stepName = L("Étape {n}", ["n": stepIdx + 1]) }
 
         let visibility = parseConditionContainer(child(stepEl, "visible"))
 
@@ -621,12 +621,12 @@ public func parseInfoXML(_ xmlText: String) -> FomodMetadata {
         }
         func or(_ a: String, _ b: String) -> String { a.isEmpty ? b : a }
         return FomodMetadata(
-            name: or(getText(["Name", "ModName", "Title"]), "Mod Skyrim"),
-            author: or(getText(["Author", "Authors"]), "Inconnu"),
+            name: or(getText(["Name", "ModName", "Title"]), L("Mod Skyrim")),
+            author: or(getText(["Author", "Authors"]), L("Inconnu")),
             version: or(getText(["Version"]), "1.0.0"),
             website: or(getText(["Website", "URL", "Homepage", "Link"]), ""),
-            description: or(getText(["Description", "Summary", "Details"]), "(Aucune description disponible)"))
+            description: or(getText(["Description", "Summary", "Details"]), L("(Aucune description disponible)")))
     } catch {
-        return FomodMetadata(name: "Mod Skyrim", author: "Inconnu", version: "1.0.0", website: "", description: "(Impossible de lire info.xml)")
+        return FomodMetadata(name: L("Mod Skyrim"), author: L("Inconnu"), version: "1.0.0", website: "", description: L("(Impossible de lire info.xml)"))
     }
 }

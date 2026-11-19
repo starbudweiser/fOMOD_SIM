@@ -10,7 +10,7 @@ export default function LanguageSelector({
   variant = 'dropdown',
   className = '',
 }: LanguageSelectorProps) {
-  const { language, setLanguage, availableLanguages } = useI18n();
+  const { language, setLanguage, availableLanguages, strings } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -63,7 +63,7 @@ export default function LanguageSelector({
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className="h-8 px-2.5 bg-[#202024] hover:bg-[#28282e] active:bg-[#1a1a1e] border border-[#383840] hover:border-[#0ea5e9] rounded-md flex items-center gap-2 text-xs font-medium text-[#f1f1f1] transition-all cursor-pointer shadow-sm group"
-        title="Changer la langue / Change language"
+        title={strings.messages.changeLanguage}
       >
         <span className="text-base leading-none">{currentLang.flag}</span>
         <span className="font-semibold">{currentLang.nativeName}</span>

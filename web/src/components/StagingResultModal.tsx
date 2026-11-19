@@ -174,9 +174,9 @@ export default function StagingResultModal({
           <button
             onClick={handleCopyLog}
             className="py-2.5 px-3 bg-[#262626] hover:bg-[#333333] text-[#ddd] text-xs font-medium rounded transition-colors cursor-pointer border border-[#333333]"
-            title="Copier le journal"
+            title={strings.messages.copyLog}
           >
-            {copiedNotification ? '✓ Copié !' : '📋 Log'}
+            {copiedNotification ? strings.messages.copied : strings.messages.logButton}
           </button>
         </div>
 

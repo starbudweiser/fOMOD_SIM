@@ -16,6 +16,7 @@ import {
   TypeDescriptorPattern,
   ConditionalInstallPattern,
 } from '../types/fomod';
+import { getStrings } from '../locales';
 
 export function norm(p: string | null | undefined): string {
   if (!p) return '';
@@ -618,18 +619,18 @@ export function parseModuleConfigXml(xmlText: string): {
     // Mod sans étapes : une étape de confirmation pour installer les fichiers requis
     steps.push({
       id: 'step_default',
-      name: 'Installation du Mod',
-      derivedLabel: 'Options de base',
+      name: getStrings().messages.defaultStepName,
+      derivedLabel: getStrings().messages.defaultStepLabel,
       groups: [
         {
           id: 'grp_default',
-          name: 'Composants du mod',
+          name: getStrings().messages.defaultGroupName,
           type: 'SelectAll',
           options: [
             {
               id: 'opt_default',
-              name: 'Installer les fichiers par défaut',
-              description: 'Ce mod est configuré pour une installation automatique sans options personnalisées supplémentaires.',
+              name: getStrings().messages.defaultOptionName,
+              description: getStrings().messages.defaultOptionDesc,
               files: [],
               folders: [],
               flags: {},

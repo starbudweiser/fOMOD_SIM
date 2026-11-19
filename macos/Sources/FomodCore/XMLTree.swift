@@ -81,7 +81,7 @@ func parseXMLTree(_ text: String) throws -> XNode {
     parser.delegate = builder
     let ok = parser.parse()
     if !ok || builder.error != nil || builder.root == nil {
-        throw XMLSyntaxError(message: builder.error ?? parser.parserError?.localizedDescription ?? "document vide")
+        throw XMLSyntaxError(message: builder.error ?? parser.parserError?.localizedDescription ?? L("document vide"))
     }
     return builder.root!
 }
